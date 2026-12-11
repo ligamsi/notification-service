@@ -1,6 +1,6 @@
 package com.example.notificationservice.event;
 
-import com.example.notificationservice.idempotency.UserEventProcessingService;
+import com.example.notificationservice.idempotency.UserEventProcessor;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.slf4j.Logger;
@@ -12,9 +12,9 @@ public class UserEventConsumer {
     private static final Logger log =
             LoggerFactory.getLogger(UserEventConsumer.class);
 
-    private final UserEventProcessingService processingService;
+    private final UserEventProcessor processingService;
 
-    public UserEventConsumer(UserEventProcessingService processingService) {
+    public UserEventConsumer(UserEventProcessor processingService) {
         this.processingService = processingService;
     }
 
