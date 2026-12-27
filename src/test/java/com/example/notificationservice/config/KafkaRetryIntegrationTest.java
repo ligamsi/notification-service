@@ -6,6 +6,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -39,6 +40,13 @@ class KafkaRetryIntegrationTest {
     static final KafkaContainer kafka =
             new KafkaContainer(DockerImageName.parse("apache/kafka:4.1.1"));
 
+    @Container
+    static final PostgreSQLContainer postgres =
+            new PostgreSQLContainer("postgres:16-alpine")
+                    .withDatabaseName("notification_service_test")
+                    .withUsername("test")
+                    .withPassword("test");
+
     @Autowired
     private KafkaTemplate<Object, Object> kafkaTemplate;
 
@@ -49,6 +57,9 @@ class KafkaRetryIntegrationTest {
     @DynamicPropertySource
     static void kafkaProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.kafka.bootstrap-servers", kafka::getBootstrapServers);
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
     }
 
     @BeforeEach
